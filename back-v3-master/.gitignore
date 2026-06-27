@@ -1,0 +1,27 @@
+## env folder
+env
+
+## static and media files
+staticfiles
+media
+hotelimages
+
+# vs code files
+.vscode
+
+
+# backups
+backup2.sql
+backup3.dump
+dbname_backup.sql
+new.dump
+
+# log files 
+*.log
+debug.log
+
+# compiles python files
+*.pyc
+__pycache__/
+*.pytest_cache/
+coverage/

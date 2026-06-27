@@ -1,0 +1,577 @@
+{
+	"info": {
+		"_postman_id": "tourbin-api-collection",
+		"name": "TourBin API - Complete Collection",
+		"description": "Complete API collection for TourBin including authentication, session-based booking, and user management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "1. Request OTP (Phone Auth)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.otp_code) {",
+									"        console.log('OTP Code:', jsonData.otp_code);",
+									"        pm.environment.set('otp_code', jsonData.otp_code);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone_number\": \"+989123456789\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/auth/phone/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"auth",
+								"phone",
+								""
+							]
+						},
+						"description": "Request OTP for phone authentication. In DEBUG mode, OTP code is returned in response."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Verify OTP and Get Tokens",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.access) {",
+									"        pm.environment.set('access_token', jsonData.access);",
+									"        console.log('Access token saved');",
+									"    }",
+									"    if (jsonData.refresh) {",
+									"        pm.environment.set('refresh_token', jsonData.refresh);",
+									"        console.log('Refresh token saved');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone_number\": \"+989123456789\",\n  \"otp\": \"{{otp_code}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/auth/phone/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"auth",
+								"phone",
+								""
+							]
+						},
+						"description": "Verify OTP and receive JWT access and refresh tokens."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Refresh Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.access) {",
+									"        pm.environment.set('access_token', jsonData.access);",
+									"        console.log('Access token refreshed');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/token/refresh/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"token",
+								"refresh",
+								""
+							]
+						},
+						"description": "Refresh access token using refresh token."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for phone-based OTP and token management"
+		},
+		{
+			"name": "Session Booking",
+			"item": [
+				{
+					"name": "1. Search Hotels (Initialize Session)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Check if session cookie is set",
+									"const cookies = pm.cookies.all();",
+									"const sessionCookie = cookies.find(c => c.name === 'tourbin_booking_session');",
+									"if (sessionCookie) {",
+									"    console.log('Session cookie set:', sessionCookie.value);",
+									"    pm.environment.set('session_id', sessionCookie.value);",
+									"} else {",
+									"    console.log('WARNING: Session cookie not found!');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"origin\": \"تهران\",\n  \"destination\": \"استانبول\",\n  \"departure_date\": \"1404-09-22\",\n  \"rooms\": [\n    {\n      \"adults\": 2,\n      \"children\": [\n        {\n          \"age\": 5\n        }\n      ]\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/search/hotels/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"search",
+								"hotels",
+								""
+							]
+						},
+						"description": "Search hotels and automatically initialize booking session. Session cookie is set automatically."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Save Room Selection",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hotel_option_id\": 7,\n  \"package_id\": 4,\n  \"departure_id\": 8,\n  \"room_types\": [\n    {\n      \"name\": \"اتاق استاندارد دو نفره\",\n      \"bed_configuration\": \"2\",\n      \"count\": 2,\n      \"hotel_option_room_type_id\": 11\n    }\n  ],\n  \"total_price\": 360,\n  \"message\": \"3 بزرگسال (قیمت پایه هر بزرگسال در هر شب: 120 تومان × 3 بزرگسال = 360 تومان)\",\n  \"hotel_name\": \"Hotel Name\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/booking/session/room/save/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"booking",
+								"session",
+								"room",
+								"save",
+								""
+							]
+						},
+						"description": "Save room selection to session. Session cookie from previous request is automatically sent."
+					},
+					"response": []
+				},
+				{
+					"name": "3. Save Flight Selection",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"flight_option_ids\": [5]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/booking/session/flight/save/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"booking",
+								"session",
+								"flight",
+								"save",
+								""
+							]
+						},
+						"description": "Save flight selection to session. package_id and departure_id are retrieved from room selection."
+					},
+					"response": []
+				},
+				{
+					"name": "4. Save Passenger Info",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"passengers\": [\n    {\n      \"first_name_en\": \"John\",\n      \"last_name_en\": \"Doe\",\n      \"first_name_fa\": \"جواد\",\n      \"last_name_fa\": \"احمدی\",\n      \"date_of_birth\": \"1990-01-01\",\n      \"gender\": \"MALE\",\n      \"country_of_birth\": \"Iran\",\n      \"passport_number\": \"A12345678\",\n      \"passport_expiry_date\": \"2030-01-01\",\n      \"passport_issuing_country\": \"Iran\",\n      \"national_id_number\": \"1234567890\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/booking/session/passenger/save/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"booking",
+								"session",
+								"passenger",
+								"save",
+								""
+							]
+						},
+						"description": "Save passenger information to session."
+					},
+					"response": []
+				},
+				{
+					"name": "5. Get Booking Summary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/tour/booking/session/summary/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"booking",
+								"session",
+								"summary",
+								""
+							]
+						},
+						"description": "Retrieve all booking data from session. Use this before creating an order to verify all data is present."
+					},
+					"response": []
+				},
+				{
+					"name": "6. Create Order",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"package_id\": 4,\n  \"departure_id\": 8,\n  \"hotel_option_id\": 7,\n  \"flight_option_ids\": [5],\n  \"rooms\": [\n    {\n      \"adults\": 2,\n      \"children\": [\n        {\n          \"age\": 5\n        }\n      ]\n    }\n  ],\n  \"passengers\": [\n    {\n      \"first_name_en\": \"John\",\n      \"last_name_en\": \"Doe\",\n      \"first_name_fa\": \"جواد\",\n      \"last_name_fa\": \"احمدی\",\n      \"date_of_birth\": \"1990-01-01\",\n      \"gender\": \"MALE\",\n      \"country_of_birth\": \"Iran\",\n      \"passport_number\": \"A12345678\",\n      \"passport_expiry_date\": \"2030-01-01\",\n      \"passport_issuing_country\": \"Iran\",\n      \"national_id_number\": \"1234567890\"\n    }\n  ],\n  \"phone_number\": \"09123456789\",\n  \"emergency_contact\": {\n    \"name\": \"Jane Doe\",\n    \"phone\": \"09123456780\"\n  },\n  \"notes\": \"Special requests\",\n  \"customer_type\": \"INDIVIDUAL\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/order/create/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"order",
+								"create",
+								""
+							]
+						},
+						"description": "Create order from session data. Requires authentication. Session is cleared after successful order creation."
+					},
+					"response": []
+				}
+			],
+			"description": "Session-based booking flow endpoints. Cookies are automatically managed by Postman."
+		},
+		{
+			"name": "User Profile",
+			"item": [
+				{
+					"name": "Get Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/users/profile/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"profile",
+								""
+							]
+						},
+						"description": "Get current user profile. Requires authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bio\": \"Updated bio\",\n  \"preferences\": {\n    \"language\": \"en\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/profile/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"profile",
+								""
+							]
+						},
+						"description": "Update user profile. Requires authentication."
+					},
+					"response": []
+				}
+			],
+			"description": "User profile management endpoints"
+		},
+		{
+			"name": "Tour Search",
+			"item": [
+				{
+					"name": "Get Hotel Rooms",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hotel_option_id\": 7,\n  \"package_id\": 4,\n  \"departure_id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/hotels/rooms/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"hotels",
+								"rooms",
+								""
+							]
+						},
+						"description": "Get available rooms for a hotel option."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Flight Options",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"package_id\": 4,\n  \"departure_id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/tour/flight-options/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"tour",
+								"flight-options",
+								""
+							]
+						},
+						"description": "Get available flight options for a package and departure."
+					},
+					"response": []
+				}
+			],
+			"description": "Tour search and options endpoints"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Ensure base_url is set",
+					"if (!pm.environment.get('base_url')) {",
+					"    pm.environment.set('base_url', 'http://localhost:8000');",
+					"}",
+					"",
+					"// Log current environment",
+					"console.log('Base URL:', pm.environment.get('base_url'));",
+					"console.log('Access Token:', pm.environment.get('access_token') ? 'Set' : 'Not set');"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global error handling",
+					"if (pm.response.code >= 400) {",
+					"    console.log('Error Response:', pm.response.text());",
+					"}",
+					"",
+					"// Log response time",
+					"console.log('Response Time:', pm.response.responseTime + 'ms');"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	]
+}
+

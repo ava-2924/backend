@@ -1,0 +1,63 @@
+# Ignore Python cache files and compiled code
+*.pyc
+*.pyo
+__pycache__/
+*.pytest_cache
+*.log
+
+# Ignore temporary files and directories
+*.tmp
+*.swp
+*.swo
+*.~lock.*
+*.DS_Store
+*.coverage
+*.cache/
+*.pytest_cache/
+coverage/
+
+
+# Ignore static and media files (they will be collected into the image separately)
+staticfiles/
+hotel_images/
+static/
+docs/
+media/
+env/
+
+# Ignore Git files
+.git
+.gitignore
+
+# Ignore IDE and editor-specific files
+.vscode/
+.idea/
+*.iml
+
+# Ignore Docker-related files (to avoid conflicts)
+docker-compose.override.yml
+
+# Ignore unnecessary logs and test artifacts
+*.log
+reports/
+htmlcov/
+
+# gitlab cicd pipline
+.gitlab-ci.yml
+
+# backups
+backup2.sql
+backup3.dump
+dbname_backup.sql
+new.dump
+
+
+# load test files
+locustfile.py
+
+
+# change images names
+places.py
+card_images.py
+dev-19-esfand.sql
+backup3.dump
